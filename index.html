@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Gênio da Tabuada — Jogo da Velha da Multiplicação</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#2b3252;
+    --slate-1:#4c5a86;
+    --slate-2:#414d76;
+    --slate-3:#38436a;
+    --cream:#fdf8ec;
+    --coral:#ef4a5f;
+    --yellow:#ffcd3c;
+    --green:#7cc142;
+    --purple:#8a6bb8;
+    --shadow: 0 8px 0 rgba(0,0,0,0.18);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    font-family:'Nunito', sans-serif;
+    background:
+      repeating-linear-gradient(135deg, var(--slate-2) 0 18px, var(--slate-1) 18px 36px);
+    min-height:100vh;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    color:var(--ink);
+    overflow-x:hidden;
+  }
+  .app{
+    width:100%;
+    max-width:480px;
+    min-height:100vh;
+    background:transparent;
+    display:flex;
+    flex-direction:column;
+    padding:22px 18px 40px;
+  }
+  h1.title{
+    font-family:'Baloo 2', sans-serif;
+    text-align:center;
+    color:var(--cream);
+    font-size:1.6rem;
+    font-weight:800;
+    margin:6px 0 2px;
+    letter-spacing:0.5px;
+  }
+  .subtitle{
+    text-align:center;
+    color:var(--yellow);
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:1rem;
+    margin:0 0 18px;
+    letter-spacing:0.5px;
+    text-transform:uppercase;
+  }
+  .brain{
+    display:flex;
+    justify-content:center;
+    margin-bottom:6px;
+  }
+  .brain svg{ width:64px; height:64px; }
+
+  .card{
+    background:var(--cream);
+    border-radius:22px;
+    padding:22px 18px;
+    box-shadow: var(--shadow), 0 2px 4px rgba(0,0,0,0.1);
+    border:3px solid #ffffff30;
+  }
+
+  /* SETUP SCREEN */
+  .section-label{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:1rem;
+    color:var(--slate-3);
+    margin:0 0 10px;
+  }
+  .mode-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-bottom:18px;
+  }
+  .choice-btn{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:0.95rem;
+    border:none;
+    border-radius:14px;
+    padding:14px 8px;
+    cursor:pointer;
+    background:#eee6d6;
+    color:var(--slate-3);
+    box-shadow:0 4px 0 #d8cdb2;
+    transition:transform .08s ease;
+  }
+  .choice-btn:active{transform:translateY(3px); box-shadow:0 1px 0 #d8cdb2;}
+  .choice-btn.selected{
+    background:var(--green);
+    color:white;
+    box-shadow:0 4px 0 #5a9a2a;
+  }
+  .table-grid{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:8px;
+    margin-bottom:20px;
+  }
+  .table-btn{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:1.05rem;
+    border:none;
+    border-radius:12px;
+    padding:12px 0;
+    cursor:pointer;
+    background:#eee6d6;
+    color:var(--slate-3);
+    box-shadow:0 3px 0 #d8cdb2;
+  }
+  .table-btn:active{transform:translateY(2px); box-shadow:0 1px 0 #d8cdb2;}
+  .table-btn.selected{
+    background:var(--coral);
+    color:white;
+    box-shadow:0 3px 0 #b52f40;
+  }
+  .players-row{
+    display:flex;
+    gap:10px;
+    margin-bottom:20px;
+  }
+  .player-input{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+  .player-input label{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:0.85rem;
+  }
+  .player-input.p1 label{color:var(--coral);}
+  .player-input.p2 label{color:var(--purple);}
+  .player-input input{
+    font-family:'Nunito', sans-serif;
+    font-weight:700;
+    padding:10px 12px;
+    border-radius:10px;
+    border:2px solid #e3d9c2;
+    font-size:0.95rem;
+    background:white;
+  }
+  .player-input.p1 input:focus{outline:2px solid var(--coral);}
+  .player-input.p2 input:focus{outline:2px solid var(--purple);}
+
+  .start-btn{
+    width:100%;
+    font-family:'Baloo 2', sans-serif;
+    font-weight:800;
+    font-size:1.15rem;
+    padding:16px;
+    border:none;
+    border-radius:16px;
+    background:var(--yellow);
+    color:#5a4200;
+    cursor:pointer;
+    box-shadow:0 5px 0 #d19f1a;
+    letter-spacing:0.5px;
+  }
+  .start-btn:active{transform:translateY(4px); box-shadow:0 1px 0 #d19f1a;}
+  .start-btn:disabled{opacity:0.5; cursor:not-allowed;}
+
+  /* GAME SCREEN */
+  .scoreboard{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:16px;
+    gap:8px;
+  }
+  .score-chip{
+    flex:1;
+    border-radius:14px;
+    padding:10px 8px;
+    text-align:center;
+    font-family:'Baloo 2', sans-serif;
+    color:white;
+    position:relative;
+    transition:transform .15s ease;
+  }
+  .score-chip.p1{background:var(--coral);}
+  .score-chip.p2{background:var(--purple);}
+  .score-chip.active{transform:scale(1.06); box-shadow:0 0 0 3px #ffffffaa;}
+  .score-chip .name{font-weight:800; font-size:0.85rem; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .score-chip .score{font-weight:700; font-size:1.4rem;}
+  .vs{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    color:var(--slate-3);
+    font-size:0.9rem;
+  }
+
+  .turn-banner{
+    text-align:center;
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:1rem;
+    margin-bottom:14px;
+    padding:8px;
+    border-radius:12px;
+    background:#eee6d6;
+    color:var(--slate-3);
+  }
+  .turn-banner .mark{font-weight:800;}
+  .turn-banner.p1{color:var(--coral);}
+  .turn-banner.p2{color:var(--purple);}
+
+  .board{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:8px;
+    margin-bottom:16px;
+  }
+  .cell{
+    aspect-ratio:1/1;
+    background:white;
+    border-radius:14px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    border:2px solid #e3d9c2;
+    font-family:'Baloo 2', sans-serif;
+    font-weight:800;
+    color:var(--slate-3);
+    position:relative;
+    transition: background .15s ease, transform .1s ease;
+  }
+  .cell:active{transform:scale(0.96);}
+  .cell .problem{font-size:1.15rem;}
+  .cell.filled{cursor:default;}
+  .cell.filled:active{transform:none;}
+  .cell.mark-x{color:var(--coral); background:#fde9ec;}
+  .cell.mark-o{color:var(--purple); background:#f1eaf9;}
+  .cell .mark-symbol{font-size:2.1rem; line-height:1;}
+  .cell.win-line{outline:3px solid var(--green); background:#eaf7de;}
+
+  .controls-row{
+    display:flex;
+    gap:10px;
+  }
+  .ctrl-btn{
+    flex:1;
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:0.9rem;
+    padding:12px;
+    border-radius:12px;
+    border:none;
+    cursor:pointer;
+    background:#eee6d6;
+    color:var(--slate-3);
+    box-shadow:0 3px 0 #d8cdb2;
+  }
+  .ctrl-btn:active{transform:translateY(2px); box-shadow:0 1px 0 #d8cdb2;}
+  .ctrl-btn.primary{
+    background:var(--green);
+    color:white;
+    box-shadow:0 3px 0 #5a9a2a;
+  }
+
+  .hidden{display:none !important;}
+
+  /* Modal for answering */
+  .overlay{
+    position:fixed; inset:0;
+    background:rgba(30,35,60,0.55);
+    display:flex; align-items:center; justify-content:center;
+    padding:20px;
+    z-index:50;
+  }
+  .modal{
+    background:var(--cream);
+    border-radius:20px;
+    padding:24px 20px;
+    width:100%;
+    max-width:340px;
+    text-align:center;
+    box-shadow:0 10px 30px rgba(0,0,0,0.3);
+  }
+  .modal .who{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:0.95rem;
+    margin-bottom:4px;
+  }
+  .modal .who.p1{color:var(--coral);}
+  .modal .who.p2{color:var(--purple);}
+  .modal .problem-big{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:800;
+    font-size:2.2rem;
+    color:var(--slate-3);
+    margin:8px 0 18px;
+  }
+  .answer-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-bottom:14px;
+  }
+  .answer-btn{
+    font-family:'Nunito', sans-serif;
+    font-weight:800;
+    font-size:1.3rem;
+    padding:16px 0;
+    border-radius:14px;
+    border:none;
+    background:white;
+    border:2px solid #e3d9c2;
+    cursor:pointer;
+    color:var(--slate-3);
+  }
+  .answer-btn:active{transform:scale(0.96);}
+  .answer-btn.correct{background:var(--green); color:white; border-color:var(--green);}
+  .answer-btn.wrong{background:var(--coral); color:white; border-color:var(--coral);}
+  .answer-btn:disabled{cursor:default;}
+  .modal .feedback{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    min-height:26px;
+    font-size:0.95rem;
+    margin-bottom:10px;
+  }
+  .modal .feedback.ok{color:var(--green);}
+  .modal .feedback.no{color:var(--coral);}
+  .modal .close-btn{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    padding:12px;
+    width:100%;
+    border-radius:12px;
+    border:none;
+    background:var(--slate-3);
+    color:white;
+    cursor:pointer;
+  }
+
+  /* Winner overlay */
+  .winner-emoji{font-size:3rem; margin-bottom:6px;}
+  .winner-text{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:800;
+    font-size:1.3rem;
+    margin-bottom:4px;
+  }
+  .winner-text.p1{color:var(--coral);}
+  .winner-text.p2{color:var(--purple);}
+  .winner-sub{
+    font-family:'Nunito',sans-serif;
+    font-weight:600;
+    color:var(--slate-3);
+    margin-bottom:18px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="brain">
+    <svg viewBox="0 0 100 100" fill="none">
+      <circle cx="50" cy="48" r="34" fill="#f2d6e0"/>
+      <path d="M50 15c-12 0-20 8-22 18-6 2-10 8-9 15 1 6 5 10 10 12-1 8 4 15 12 17 6 1 12-1 16-5" stroke="#7a4a8a" stroke-width="2" fill="none"/>
+      <circle cx="40" cy="45" r="4" fill="#3a2050"/>
+      <circle cx="58" cy="45" r="4" fill="#3a2050"/>
+      <path d="M38 60c4 5 20 5 24 0" stroke="#7a4a8a" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      <path d="M50 8l-2 8h4l-2 8" stroke="#ffcd3c" stroke-width="3" stroke-linecap="round" fill="none"/>
+    </svg>
+  </div>
+  <h1 class="title">Gênio da Tabuada</h1>
+  <p class="subtitle">Jogo da Velha da Multiplicação</p>
+
+  <!-- SETUP SCREEN -->
+  <div class="card" id="setupScreen">
+    <p class="section-label">Escolha o modo</p>
+    <div class="mode-grid">
+      <button class="choice-btn selected" id="modeFixed">Tabuada fixa</button>
+      <button class="choice-btn" id="modeMix">Tabuada mista</button>
+    </div>
+
+    <div id="fixedTableWrap">
+      <p class="section-label">Qual tabuada?</p>
+      <div class="table-grid" id="tableGrid"></div>
+    </div>
+
+    <p class="section-label">Jogadores</p>
+    <div class="players-row">
+      <div class="player-input p1">
+        <label>Jogador 1 (X)</label>
+        <input type="text" id="p1Name" placeholder="Jogador 1" maxlength="12">
+      </div>
+      <div class="player-input p2">
+        <label>Jogador 2 (O)</label>
+        <input type="text" id="p2Name" placeholder="Jogador 2" maxlength="12">
+      </div>
+    </div>
+
+    <button class="start-btn" id="startBtn">Começar a jogar</button>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div class="card hidden" id="gameScreen">
+    <div class="scoreboard">
+      <div class="score-chip p1" id="chipP1">
+        <span class="name" id="chipP1Name">Jogador 1</span>
+        <span class="score" id="chipP1Score">0</span>
+      </div>
+      <span class="vs">×</span>
+      <div class="score-chip p2" id="chipP2">
+        <span class="name" id="chipP2Name">Jogador 2</span>
+        <span class="score" id="chipP2Score">0</span>
+      </div>
+    </div>
+
+    <div class="turn-banner" id="turnBanner">Vez de <span class="mark">Jogador 1</span></div>
+
+    <div class="board" id="board"></div>
+
+    <div class="controls-row">
+      <button class="ctrl-btn" id="newBoardBtn">Novo tabuleiro</button>
+      <button class="ctrl-btn primary" id="changeSetupBtn">Trocar opções</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- Answer Modal -->
+<div class="overlay hidden" id="answerOverlay">
+  <div class="modal">
+    <p class="who" id="modalWho">Vez de Jogador 1</p>
+    <p class="problem-big" id="modalProblem">6 × 2</p>
+    <div class="answer-grid" id="answerGrid"></div>
+    <p class="feedback" id="modalFeedback"></p>
+  </div>
+</div>
+
+<!-- Winner Modal -->
+<div class="overlay hidden" id="winnerOverlay">
+  <div class="modal">
+    <div class="winner-emoji">🏆</div>
+    <p class="winner-text" id="winnerText">Jogador 1 venceu!</p>
+    <p class="winner-sub">Linha completa de respostas certas</p>
+    <button class="close-btn" id="playAgainBtn">Jogar de novo</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  // ---------- State ----------
+  let mode = 'fixed'; // 'fixed' | 'mix'
+  let fixedTable = 2;
+  let players = { p1:'Jogador 1', p2:'Jogador 2' };
+  let scores = { p1:0, p2:0 };
+  let currentPlayer = 'p1'; // p1 = X, p2 = O
+  let board = []; // {a,b, answer, state: null|'p1'|'p2'}
+  let gameOver = false;
+
+  // ---------- Setup screen wiring ----------
+  const modeFixedBtn = document.getElementById('modeFixed');
+  const modeMixBtn = document.getElementById('modeMix');
+  const fixedTableWrap = document.getElementById('fixedTableWrap');
+  const tableGrid = document.getElementById('tableGrid');
+
+  for(let n=2;n<=10;n++){
+    const b = document.createElement('button');
+    b.className = 'table-btn' + (n===2 ? ' selected':'');
+    b.textContent = n;
+    b.dataset.n = n;
+    b.addEventListener('click', ()=>{
+      fixedTable = n;
+      [...tableGrid.children].forEach(c=>c.classList.remove('selected'));
+      b.classList.add('selected');
+    });
+    tableGrid.appendChild(b);
+  }
+
+  modeFixedBtn.addEventListener('click', ()=>{
+    mode='fixed';
+    modeFixedBtn.classList.add('selected');
+    modeMixBtn.classList.remove('selected');
+    fixedTableWrap.classList.remove('hidden');
+  });
+  modeMixBtn.addEventListener('click', ()=>{
+    mode='mix';
+    modeMixBtn.classList.add('selected');
+    modeFixedBtn.classList.remove('selected');
+    fixedTableWrap.classList.add('hidden');
+  });
+
+  document.getElementById('startBtn').addEventListener('click', ()=>{
+    const p1val = document.getElementById('p1Name').value.trim();
+    const p2val = document.getElementById('p2Name').value.trim();
+    players.p1 = p1val || 'Jogador 1';
+    players.p2 = p2val || 'Jogador 2';
+    scores = {p1:0,p2:0};
+    document.getElementById('setupScreen').classList.add('hidden');
+    document.getElementById('gameScreen').classList.remove('hidden');
+    document.getElementById('chipP1Name').textContent = players.p1;
+    document.getElementById('chipP2Name').textContent = players.p2;
+    startNewGame();
+  });
+
+  document.getElementById('changeSetupBtn').addEventListener('click', ()=>{
+    document.getElementById('gameScreen').classList.add('hidden');
+    document.getElementById('setupScreen').classList.remove('hidden');
+  });
+
+  document.getElementById('newBoardBtn').addEventListener('click', startNewGame);
+
+  // ---------- Game logic ----------
+  function randInt(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+
+  function generateProblems(){
+    const problems = [];
+    const seen = new Set();
+    while(problems.length < 9){
+      let a, b;
+      if(mode === 'fixed'){
+        b = fixedTable;
+        a = randInt(1,10);
+      } else {
+        a = randInt(1,10);
+        b = randInt(2,10);
+      }
+      const key = a+'x'+b;
+      if(seen.has(key)) continue;
+      seen.add(key);
+      problems.push({a,b, answer:a*b, state:null});
+    }
+    return problems;
+  }
+
+  function startNewGame(){
+    board = generateProblems();
+    currentPlayer = 'p1';
+    gameOver = false;
+    renderBoard();
+    updateScoreboard();
+    updateTurnBanner();
+    document.getElementById('winnerOverlay').classList.add('hidden');
+  }
+
+  function renderBoard(){
+    const boardEl = document.getElementById('board');
+    boardEl.innerHTML = '';
+    board.forEach((cell, idx)=>{
+      const div = document.createElement('div');
+      div.className = 'cell';
+      if(cell.state === 'p1') div.classList.add('mark-x','filled');
+      if(cell.state === 'p2') div.classList.add('mark-o','filled');
+      if(cell.state){
+        div.innerHTML = '<span class="mark-symbol">'+(cell.state==='p1'?'✕':'○')+'</span>';
+      } else {
+        div.innerHTML = '<span class="problem">'+cell.a+' × '+cell.b+'</span>';
+        div.addEventListener('click', ()=> openAnswerModal(idx));
+      }
+      boardEl.appendChild(div);
+    });
+  }
+
+  function updateScoreboard(){
+    document.getElementById('chipP1Score').textContent = scores.p1;
+    document.getElementById('chipP2Score').textContent = scores.p2;
+    document.getElementById('chipP1').classList.toggle('active', currentPlayer==='p1');
+    document.getElementById('chipP2').classList.toggle('active', currentPlayer==='p2');
+  }
+
+  function updateTurnBanner(){
+    const banner = document.getElementById('turnBanner');
+    const name = players[currentPlayer];
+    const mark = currentPlayer==='p1' ? '✕' : '○';
+    banner.innerHTML = 'Vez de <span class="mark">'+name+' ('+mark+')</span>';
+    banner.className = 'turn-banner ' + currentPlayer;
+  }
+
+  // ---------- Answer modal ----------
+  let activeCellIdx = null;
+
+  function openAnswerModal(idx){
+    if(gameOver) return;
+    activeCellIdx = idx;
+    const cell = board[idx];
+    const overlay = document.getElementById('answerOverlay');
+    const who = document.getElementById('modalWho');
+    who.textContent = 'Vez de ' + players[currentPlayer];
+    who.className = 'who ' + currentPlayer;
+    document.getElementById('modalProblem').textContent = cell.a + ' × ' + cell.b;
+    document.getElementById('modalFeedback').textContent = '';
+    document.getElementById('modalFeedback').className = 'feedback';
+
+    // Build 4 answer options: correct + 3 distractors
+    const correct = cell.answer;
+    const options = new Set([correct]);
+    while(options.size < 4){
+      const delta = randInt(-8,8);
+      let candidate = correct + delta;
+      if(candidate < 0) candidate = correct + Math.abs(delta) + 1;
+      if(candidate !== correct && candidate >= 0) options.add(candidate);
+    }
+    const optArr = [...options].sort(()=>Math.random()-0.5);
+
+    const grid = document.getElementById('answerGrid');
+    grid.innerHTML = '';
+    optArr.forEach(opt=>{
+      const btn = document.createElement('button');
+      btn.className = 'answer-btn';
+      btn.textContent = opt;
+      btn.addEventListener('click', ()=> handleAnswer(opt, correct, btn, grid));
+      grid.appendChild(btn);
+    });
+
+    overlay.classList.remove('hidden');
+  }
+
+  function handleAnswer(selected, correct, btnEl, grid){
+    const allBtns = [...grid.children];
+    allBtns.forEach(b=> b.disabled = true);
+    const feedback = document.getElementById('modalFeedback');
+
+    if(selected === correct){
+      btnEl.classList.add('correct');
+      feedback.textContent = 'Isso aí! Resposta certa 🎉';
+      feedback.className = 'feedback ok';
+      board[activeCellIdx].state = currentPlayer;
+    } else {
+      btnEl.classList.add('wrong');
+      allBtns.forEach(b=>{ if(parseInt(b.textContent)===correct) b.classList.add('correct'); });
+      feedback.textContent = 'Quase! A resposta era ' + correct + '. Passa a vez.';
+      feedback.className = 'feedback no';
+    }
+
+    setTimeout(()=>{
+      document.getElementById('answerOverlay').classList.add('hidden');
+      renderBoard();
+      const winner = checkWinner();
+      if(winner){
+        endRound(winner);
+      } else if(board.every(c=>c.state)){
+        endRound(null); // draw
+      } else {
+        currentPlayer = currentPlayer==='p1' ? 'p2' : 'p1';
+        updateScoreboard();
+        updateTurnBanner();
+      }
+    }, 1000);
+  }
+
+  const WIN_LINES = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+
+  function checkWinner(){
+    for(const line of WIN_LINES){
+      const [a,b,c] = line;
+      if(board[a].state && board[a].state===board[b].state && board[b].state===board[c].state){
+        return {player: board[a].state, line};
+      }
+    }
+    return null;
+  }
+
+  function endRound(winnerInfo){
+    gameOver = true;
+    if(winnerInfo){
+      scores[winnerInfo.player]++;
+      updateScoreboard();
+      winnerInfo.line.forEach(i=>{
+        const boardEl = document.getElementById('board');
+        boardEl.children[i].classList.add('win-line');
+      });
+      const winnerText = document.getElementById('winnerText');
+      winnerText.textContent = players[winnerInfo.player] + ' venceu!';
+      winnerText.className = 'winner-text ' + winnerInfo.player;
+      document.querySelector('.winner-sub').textContent = 'Linha completa de respostas certas';
+    } else {
+      const winnerText = document.getElementById('winnerText');
+      winnerText.textContent = 'Deu velha!';
+      winnerText.className = 'winner-text';
+      document.querySelector('.winner-sub').textContent = 'Ninguém completou uma linha';
+    }
+    setTimeout(()=>{
+      document.getElementById('winnerOverlay').classList.remove('hidden');
+    }, 500);
+  }
+
+  document.getElementById('playAgainBtn').addEventListener('click', ()=>{
+    document.getElementById('winnerOverlay').classList.add('hidden');
+    startNewGame();
+  });
+
+})();
+</script>
+</body>
+</html>
